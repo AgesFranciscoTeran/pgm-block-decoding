@@ -74,7 +74,26 @@ BCH(31,16) se construye con el polinomio generador $g(x)$ = 107657 (octal) de Li
 ```bash
 pip install -e ".[test]"     # numpy, torch, matplotlib, pytest
 python -m pytest -q          # pruebas
+
+# Paso 6: curvas BER/BLER (Hamming: minutos; BCH(31,16): ~1 h en CPU)
+python scripts/simulate.py --code hamming74
+python scripts/simulate.py --code hamming1511
+python scripts/simulate.py --code bch3116
+python scripts/plot_sim.py   # figuras y tabla de la pregunta 1
 ```
+
+### Configuración de la simulación
+
+| Código | Eb/N0 | Máx. bloques MAP/ML | Máx. bloques BP y dura | Lote |
+|---|---|---|---|---|
+| Hamming(7,4) | 0–8 dB | 5 000 000 | 5 000 000 | 50 000 |
+| Hamming(15,11) | 0–8 dB | 2 000 000 | 2 000 000 | 20 000 |
+| BCH(31,16) | 0–6 dB | 200 000 | 1 000 000 | 5 000 |
+
+Cada punto para con 100 errores de bloque o con su máximo. Semilla de cada punto:
+`[2026, índice del código, índice del punto]`. En las figuras, un marcador hueco indica que el
+punto terminó por el máximo de bloques, y un triángulo hacia abajo es la cota superior 3/N cuando
+no hubo errores.
 
 ## Estructura del repositorio
 
@@ -86,8 +105,11 @@ decoding/
   hard.py      decisión dura + decodificación por síndrome (tabla de líderes de clase)
   exact.py     MAP por bit y ML por bloque por enumeración (ec. 2)
   bp.py        BP en el dominio LLR (ecs. 3-4) con pesos opcionales (ec. 5), en torch
+  sim.py       Monte Carlo de BER/BLER: ruido común a todos los métodos, parada por errores o máximo
+scripts/
+  simulate.py  curvas BER/BLER de un código -> results/sim_<code>.json
+  plot_sim.py  figuras y tabla de la pregunta 1 -> results/fig_*.png, results/tabla_q1.md
 tests/         pruebas de cada módulo
-scripts/       experimentos y figuras
 results/       salidas de los experimentos
 ```
 
