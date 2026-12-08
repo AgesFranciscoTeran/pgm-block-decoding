@@ -91,13 +91,16 @@ def bp_iterations(llr, graph, T, w_ch=None, w_edge=None):
 
 
 class BPDecoder:
-    """BP clásico con T iteraciones fijas sobre una H dada (interfaz como ExactDecoder)."""
+    """BP con T iteraciones fijas sobre una H dada (interfaz como ExactDecoder).
+    Sin pesos es BP clásico; con w_ch (T, n) y w_edge (T, P) es BP neuronal ya entrenado."""
 
-    def __init__(self, H, T=5, chunk=4096):
+    def __init__(self, H, T=5, chunk=4096, w_ch=None, w_edge=None):
         self.H = np.asarray(H, dtype=np.uint8)
         self.graph = TannerGraph(self.H)
         self.T = T
         self.chunk = chunk
+        to64 = lambda w: None if w is None else torch.as_tensor(w, dtype=torch.float64)
+        self.w_ch, self.w_edge = to64(w_ch), to64(w_edge)
 
     @torch.no_grad()
     def decode(self, llr, keep_all_iterations=False):
@@ -108,7 +111,8 @@ class BPDecoder:
         parts = []
         for s in range(0, len(llr), self.chunk):
             L = torch.as_tensor(llr[s : s + self.chunk], dtype=torch.float64)
-            parts.append(torch.stack(bp_iterations(L, self.graph, self.T)).numpy())
+            its = bp_iterations(L, self.graph, self.T, self.w_ch, self.w_edge)
+            parts.append(torch.stack(its).numpy())
         iters = np.concatenate(parts, axis=1)                     # (T, B, n)
         decisions = (iters < 0).astype(np.int64)
         valid_t = ~(((decisions @ self.H.T.astype(np.int64)) % 2).any(axis=2))   # (T, B)

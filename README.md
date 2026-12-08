@@ -10,7 +10,7 @@ Se comparan, sobre códigos Hamming y BCH transmitidos con BPSK por un canal AWG
 | Decisión dura + síndrome | línea base clásica | `decoding/hard.py` |
 | MAP por bit y ML por bloque (enumeración) | inferencia exacta, referencia | `decoding/exact.py` |
 | Propagación de creencias (BP) | inferencia aproximada en el grafo de factores | `decoding/bp.py` |
-| BP neuronal | BP con pesos aprendidos (misma implementación, ec. 5) | `decoding/bp.py` + *(paso 7)* |
+| BP neuronal | BP con pesos aprendidos (misma implementación, ec. 5) | `decoding/neural_bp.py` |
 | MLP | red sin estructura del grafo | *(paso 8)* |
 
 ## Modelo
@@ -54,7 +54,16 @@ BCH(31,16) se construye con el polinomio generador $g(x)$ = 107657 (octal) de Li
    primera vez (`first_valid`), que es la medida de convergencia. BP se implementa en torch y
    con pesos opcionales: con pesos 1 es BP clásico y con pesos entrenados es BP neuronal, así
    ambos comparten exactamente el mismo código.
-7. **Semillas fijas** (`numpy.random.default_rng(seed)`) en todas las simulaciones.
+7. **BP neuronal (pregunta 2).** T = 5 iteraciones, pesos inicializados en 1 (antes de entrenar
+   es exactamente BP), pérdida BCE promediada sobre las T iteraciones (multiloss de Nachmani),
+   Adam con lr = 0.01, 3000 pasos de 500 bloques. Modelo principal: Eb/N0 uniforme en [1, 6] dB,
+   uno por cada H. Para la robustez al ruido se entrenan además, con la H sistemática, modelos
+   a un solo Eb/N0 (1 dB y 6 dB) y se evalúan en todo el rango.
+8. **Entrenamiento con la palabra cero.** BP, con o sin pesos, cumple
+   $\hat L(L \odot x_c) = \hat L(L) \odot x_c$ para toda palabra código c (prueba en
+   `tests/test_neural_bp.py`), así que su error no depende de la palabra enviada. Se entrena
+   solo con la palabra cero y se evalúa con palabras aleatorias: todas son no vistas.
+9. **Semillas fijas** (`numpy.random.default_rng(seed)`) en todas las simulaciones.
 
 ## Estructura del grafo
 
@@ -80,6 +89,10 @@ python scripts/simulate.py --code hamming74
 python scripts/simulate.py --code hamming1511
 python scripts/simulate.py --code bch3116
 python scripts/plot_sim.py   # figuras y tabla de la pregunta 1
+
+# Paso 7: BP neuronal (~1 min por modelo en CPU)
+python scripts/train_nbp.py
+python scripts/evaluate_learned.py --code hamming74   # y hamming1511, bch3116
 ```
 
 ### Configuración de la simulación
@@ -105,10 +118,13 @@ decoding/
   hard.py      decisión dura + decodificación por síndrome (tabla de líderes de clase)
   exact.py     MAP por bit y ML por bloque por enumeración (ec. 2)
   bp.py        BP en el dominio LLR (ecs. 3-4) con pesos opcionales (ec. 5), en torch
+  neural_bp.py BP neuronal: pesos por iteración (T, n) y (T, P), multiloss BCE, entrenamiento
   sim.py       Monte Carlo de BER/BLER: ruido común a todos los métodos, parada por errores o máximo
 scripts/
   simulate.py  curvas BER/BLER de un código -> results/sim_<code>.json
   plot_sim.py  figuras y tabla de la pregunta 1 -> results/fig_*.png, results/tabla_q1.md
+  train_nbp.py entrena los BP neuronales -> results/models/nbp_*.npz
+  evaluate_learned.py  BER/BLER de BP neuronal (y MLP) vs BP -> results/learned_<code>.json
 tests/         pruebas de cada módulo
 results/       salidas de los experimentos
 ```

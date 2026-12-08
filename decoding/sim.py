@@ -67,14 +67,23 @@ def build_decoders(code, bp_T=(5, 20)):
 
 
 def run_point(code, ebn0_db, decoders, max_blocks, batch, rng, min_block_errors=100):
-    """Simula un punto de Eb/N0. max_blocks: {grupo: máximo de bloques}."""
+    """Simula un punto de Eb/N0.
+
+    decoders: {nombre: objeto con decode(llr) -> dict con "c_hat"}. El nombre "exacto" es
+      especial: produce dos salidas, "MAP-bit" y "ML", y sus p(c_i=1|y) sirven de
+      referencia para el error de probabilidades de los demás (si están en el mismo lote).
+      "c_hat" puede tener n columnas o solo las k de información (MLP).
+    max_blocks: {nombre: máximo}; los nombres que no aparecen usan max_blocks["BP"].
+    """
     k = code.k
-    stats = {"dura": _Stat(max_blocks["dura"]),
-             "MAP-bit": _Stat(max_blocks["exacto"]),
-             "ML": _Stat(max_blocks["exacto"])}
+    limit = lambda g: max_blocks.get(g, max_blocks["BP"])
+    stats = {}
     for g in decoders:
-        if g.startswith("BP"):
-            stats[g] = _Stat(max_blocks["BP"])
+        if g == "exacto":
+            stats["MAP-bit"] = _Stat(limit("exacto"))
+            stats["ML"] = _Stat(limit("exacto"))
+        else:
+            stats[g] = _Stat(limit(g))
 
     def active(name):
         s = stats[name]
@@ -103,9 +112,10 @@ def run_point(code, ebn0_db, decoders, max_blocks, batch, rng, min_block_errors=
             out = decoders[g].decode(t["llr"])
             dt = time.perf_counter() - t0
             stats[g].update(out["c_hat"][:, :k], m, dt)
-            if g.startswith("BP"):
+            if "valid" in out:                       # decodificadores tipo BP
                 stats[g].add("valid_count", out["valid"].sum())
                 stats[g].add("first_valid_sum", out["first_valid"][out["valid"]].sum())
+            if "p1" in out and out["p1"].shape[1] == code.n:
                 if p1_map is not None:
                     # Error absoluto de p(c_i = 1 | y) frente a MAP, sobre los n bits.
                     stats[g].add("abs_err_p_sum", np.abs(out["p1"] - p1_map).sum())
