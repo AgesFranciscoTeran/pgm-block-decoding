@@ -9,8 +9,8 @@ Se comparan, sobre códigos Hamming y BCH transmitidos con BPSK por un canal AWG
 |---|---|---|
 | Decisión dura + síndrome | línea base clásica | `decoding/hard.py` |
 | MAP por bit y ML por bloque (enumeración) | inferencia exacta, referencia | `decoding/exact.py` |
-| Propagación de creencias (BP) | inferencia aproximada en el grafo de factores | *(paso 5)* |
-| BP neuronal | BP con pesos aprendidos | *(paso 7)* |
+| Propagación de creencias (BP) | inferencia aproximada en el grafo de factores | `decoding/bp.py` |
+| BP neuronal | BP con pesos aprendidos (misma implementación, ec. 5) | `decoding/bp.py` + *(paso 7)* |
 | MLP | red sin estructura del grafo | *(paso 8)* |
 
 ## Modelo
@@ -49,7 +49,12 @@ BCH(31,16) se construye con el polinomio generador $g(x)$ = 107657 (octal) de Li
    $E_b/N_0$ se detiene al llegar a 100 errores de bloque **o** a un máximo de bloques; los
    puntos que terminan por el máximo se marcan, y si no hubo errores se reporta una cota.
 5. **BCH(63,45) queda fuera del alcance** (era una extensión en la propuesta).
-6. **Semillas fijas** (`numpy.random.default_rng(seed)`) en todas las simulaciones.
+6. **BP con T iteraciones fijas** (sin parada temprana), como propone la mitigación de riesgos.
+   Se registra si la decisión final es palabra código (`valid`) y en qué iteración lo fue por
+   primera vez (`first_valid`), que es la medida de convergencia. BP se implementa en torch y
+   con pesos opcionales: con pesos 1 es BP clásico y con pesos entrenados es BP neuronal, así
+   ambos comparten exactamente el mismo código.
+7. **Semillas fijas** (`numpy.random.default_rng(seed)`) en todas las simulaciones.
 
 ## Estructura del grafo
 
@@ -80,6 +85,7 @@ decoding/
   channel.py   BPSK + AWGN, σ² a partir de Eb/N0, LLR del canal, BER teórica sin codificar
   hard.py      decisión dura + decodificación por síndrome (tabla de líderes de clase)
   exact.py     MAP por bit y ML por bloque por enumeración (ec. 2)
+  bp.py        BP en el dominio LLR (ecs. 3-4) con pesos opcionales (ec. 5), en torch
 tests/         pruebas de cada módulo
 scripts/       experimentos y figuras
 results/       salidas de los experimentos
