@@ -11,7 +11,7 @@ Se comparan, sobre códigos Hamming y BCH transmitidos con BPSK por un canal AWG
 | MAP por bit y ML por bloque (enumeración) | inferencia exacta, referencia | `decoding/exact.py` |
 | Propagación de creencias (BP) | inferencia aproximada en el grafo de factores | `decoding/bp.py` |
 | BP neuronal | BP con pesos aprendidos (misma implementación, ec. 5) | `decoding/neural_bp.py` |
-| MLP | red sin estructura del grafo | *(paso 8)* |
+| MLP | red sin estructura del grafo | `decoding/mlp.py` |
 
 ## Modelo
 
@@ -63,7 +63,11 @@ BCH(31,16) se construye con el polinomio generador $g(x)$ = 107657 (octal) de Li
    $\hat L(L \odot x_c) = \hat L(L) \odot x_c$ para toda palabra código c (prueba en
    `tests/test_neural_bp.py`), así que su error no depende de la palabra enviada. Se entrena
    solo con la palabra cero y se evalúa con palabras aleatorias: todas son no vistas.
-9. **Semillas fijas** (`numpy.random.default_rng(seed)`) en todas las simulaciones.
+9. **MLP (pregunta 3).** Arquitectura de Gruber et al.: n LLR -> 128 -> 64 -> 32 -> k (ReLU),
+   BCE, Adam lr = 1e-3, 20 000 pasos de 1000 bloques, Eb/N0 uniforme en [1, 6] dB (igual que el
+   BP neuronal). Dos modelos por código: "full" (todos los mensajes) y "half" (solo la mitad de
+   los 2^k mensajes); el segundo se evalúa por separado en mensajes vistos y no vistos.
+10. **Semillas fijas** (`numpy.random.default_rng(seed)`) en todas las simulaciones.
 
 ## Estructura del grafo
 
@@ -92,7 +96,9 @@ python scripts/plot_sim.py   # figuras y tabla de la pregunta 1
 
 # Paso 7: BP neuronal (~1 min por modelo en CPU)
 python scripts/train_nbp.py
+python scripts/train_mlp.py                           # paso 8: MLP
 python scripts/evaluate_learned.py --code hamming74   # y hamming1511, bch3116
+python scripts/eval_generalization.py                 # pregunta 3
 ```
 
 ### Configuración de la simulación
@@ -119,12 +125,15 @@ decoding/
   exact.py     MAP por bit y ML por bloque por enumeración (ec. 2)
   bp.py        BP en el dominio LLR (ecs. 3-4) con pesos opcionales (ec. 5), en torch
   neural_bp.py BP neuronal: pesos por iteración (T, n) y (T, P), multiloss BCE, entrenamiento
+  mlp.py       receptor MLP 128-64-32 (n LLR -> k bits), división de mensajes vistos/no vistos
   sim.py       Monte Carlo de BER/BLER: ruido común a todos los métodos, parada por errores o máximo
 scripts/
   simulate.py  curvas BER/BLER de un código -> results/sim_<code>.json
   plot_sim.py  figuras y tabla de la pregunta 1 -> results/fig_*.png, results/tabla_q1.md
   train_nbp.py entrena los BP neuronales -> results/models/nbp_*.npz
   evaluate_learned.py  BER/BLER de BP neuronal (y MLP) vs BP -> results/learned_<code>.json
+  train_mlp.py receptores MLP -> results/models/mlp_*.pt
+  eval_generalization.py  pregunta 3: BER en mensajes vistos y no vistos -> results/generalization.json
 tests/         pruebas de cada módulo
 results/       salidas de los experimentos
 ```
