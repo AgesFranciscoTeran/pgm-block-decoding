@@ -1,0 +1,18 @@
+Hamming(15,11)  MLP-full-grande params=173835 pérdida 0.1136 -> 0.0675 (171s)
+BCH(31,16)      MLP-full-grande params=182672 pérdida 0.1861 -> 0.1614 (193s)
+BCH(31,16) 0.0 dB (6s)  BER: BP-sistematica-T5=1.4e-01  NBP-sistematica-1dB=1.4e-01  NBP-sistematica-6dB=1.5e-01  NBP-sistematica-mix=1.4e-01
+BCH(31,16) 1.0 dB (6s)  BER: BP-sistematica-T5=1.0e-01  NBP-sistematica-1dB=9.9e-02  NBP-sistematica-6dB=1.2e-01  NBP-sistematica-mix=1.0e-01
+BCH(31,16) 2.0 dB (6s)  BER: BP-sistematica-T5=7.1e-02  NBP-sistematica-1dB=6.3e-02  NBP-sistematica-6dB=7.7e-02  NBP-sistematica-mix=6.3e-02
+BCH(31,16) 3.0 dB (11s)  BER: BP-sistematica-T5=4.3e-02  NBP-sistematica-1dB=3.5e-02  NBP-sistematica-6dB=3.6e-02  NBP-sistematica-mix=3.0e-02
+BCH(31,16) 4.0 dB (20s)  BER: BP-sistematica-T5=2.6e-02  NBP-sistematica-1dB=1.7e-02  NBP-sistematica-6dB=1.4e-02  NBP-sistematica-mix=1.1e-02
+BCH(31,16) 5.0 dB (21s)  BER: BP-sistematica-T5=1.5e-02  NBP-sistematica-1dB=7.4e-03  NBP-sistematica-6dB=4.1e-03  NBP-sistematica-mix=4.0e-03
+BCH(31,16) 6.0 dB (38s)  BER: BP-sistematica-T5=5.7e-03  NBP-sistematica-1dB=2.3e-03  NBP-sistematica-6dB=7.3e-04  NBP-sistematica-mix=9.7e-04
+Hamming(15,11) 0.0 dB (2s)  BER: BP-sistematica-T5=9.6e-02  NBP-sistematica-1dB=9.7e-02  NBP-sistematica-6dB=1.0e-01  NBP-sistematica-mix=9.7e-02
+Hamming(15,11) 1.0 dB (2s)  BER: BP-sistematica-T5=6.4e-02  NBP-sistematica-1dB=6.3e-02  NBP-sistematica-6dB=6.6e-02  NBP-sistematica-mix=6.4e-02
+Hamming(15,11) 2.0 dB (2s)  BER: BP-sistematica-T5=3.7e-02  NBP-sistematica-1dB=3.7e-02  NBP-sistematica-6dB=3.8e-02  NBP-sistematica-mix=3.6e-02
+Hamming(15,11) 3.0 dB (2s)  BER: BP-sistematica-T5=1.8e-02  NBP-sistematica-1dB=1.7e-02  NBP-sistematica-6dB=1.7e-02  NBP-sistematica-mix=1.6e-02
+Hamming(15,11) 4.0 dB (2s)  BER: BP-sistematica-T5=7.2e-03  NBP-sistematica-1dB=6.7e-03  NBP-sistematica-6dB=6.3e-03  NBP-sistematica-mix=6.2e-03
+Hamming(15,11) 5.0 dB (2s)  BER: BP-sistematica-T5=2.2e-03  NBP-sistematica-1dB=2.0e-03  NBP-sistematica-6dB=1.8e-03  NBP-sistematica-mix=1.7e-03
+Hamming(15,11) 6.0 dB (7s)  BER: BP-sistematica-T5=5.5e-04  NBP-sistematica-1dB=5.0e-04  NBP-sistematica-6dB=2.9e-04  NBP-sistematica-mix=3.0e-04
+Hamming(15,11) 7.0 dB (37s)  BER: BP-sistematica-T5=8.8e-05  NBP-sistematica-1dB=8.8e-05  NBP-sistematica-6dB=4.1e-05  NBP-sistematica-mix=4.8e-05
+Hamming(15,11) 8.0 dB (123s)  BER: BP-sistematica-T5=1.2e-05  NBP-sistematica-1dB=8.2e-06  NBP-sistematica-6dB=1.7e-06  NBP-sistematica-mix=2.6e-06

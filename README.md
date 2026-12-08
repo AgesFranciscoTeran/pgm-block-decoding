@@ -82,6 +82,90 @@ BCH(31,16) se construye con el polinomio generador $g(x)$ = 107657 (octal) de Li
 | BCH(31,16) | combinada | 15 | 152 | 4 | 903 |
 | BCH(31,16) | sobrecompleta | 31 | 248 | 4 | 558 |
 
+## Resultados
+
+Tablas completas: [`results/tabla_q1.md`](results/tabla_q1.md) y [`results/tabla_q2q3.md`](results/tabla_q2q3.md).
+Todas las BER se miden sobre los k bits de información.
+
+### Pregunta 1: inferencia exacta frente a BP, y estructura del grafo
+
+![BER y BLER de BCH(31,16)](results/fig_ber_bler_bch3116.png)
+![BCH(31,16): misma H, distinto grafo](results/fig_q1_bch_h.png)
+
+| Código | H | Ciclos de longitud 4 | Brecha de BP (T=20) frente a ML a BLER = 1e-2 |
+|---|---|---|---|
+| Hamming(7,4) | sistemática / sobrecompleta | 3 / 21 | +0.28 / +0.06 dB |
+| Hamming(15,11) | sistemática / sobrecompleta | 36 / 630 | +0.58 / +0.14 dB |
+| BCH(31,16) | sistemática | 911 | +2.48 dB |
+| BCH(31,16) | combinada | 903 | +2.47 dB |
+| BCH(31,16) | cíclica | 172 | +1.66 dB |
+| BCH(31,16) | sobrecompleta (31 filas) | 558 | +1.06 dB |
+
+- En los códigos Hamming, BP queda a menos de 0.6 dB de la inferencia exacta. En BCH(31,16) se
+  aleja entre 1 y 2.5 dB: el grafo es denso y está lleno de ciclos cortos.
+- La cintura es 4 en todas las H, así que no distingue entre ellas; el número de ciclos de
+  longitud 4 sí lo hace. Con el mismo código y el mismo número de filas, la H cíclica (172 ciclos)
+  pierde 0.8 dB menos que la sistemática (911) y la combinada (903), que se comportan igual.
+- En BCH, BP sobre la H sistemática es peor que la decisión dura con síndrome a 5–6 dB.
+- La H sobrecompleta es la mejor aunque tiene más ciclos: las filas redundantes dan más
+  información a cada bit. Pero BP sobre ella es demasiado seguro de sí mismo: en Hamming el error
+  de sus probabilidades frente a MAP es casi el doble que con la H sistemática.
+
+### Pregunta 2: BP neuronal
+
+![BCH(31,16): BP, BP neuronal y MLP](results/fig_q2_nbp_bch3116.png)
+![Robustez al Eb/N0 de entrenamiento](results/fig_q2_robustez.png)
+
+Fracción de la brecha BP–MAP que cierra el BP neuronal (T = 5):
+
+| Código | sistemática | cíclica | combinada | sobrecompleta |
+|---|---|---|---|---|
+| Hamming(7,4) @3 dB | −1 % | – | – | 48 % |
+| Hamming(15,11) @3 dB | 23 % | – | – | 61 % |
+| BCH(31,16) @3 dB | 35 % | 7 % | 19 % | 40 % |
+| BCH(31,16) @5 dB | 73 % | 34 % | 56 % | 69 % |
+
+- El BP neuronal ayuda más donde BP es peor: casi nada en Hamming(7,4) con la H sistemática
+  (3 ciclos de longitud 4) y hasta 73 % en BCH(31,16) con la sistemática (911 ciclos). La mejor
+  combinación es BP neuronal sobre la H sobrecompleta: 2.9 veces la BER de MAP a 3 dB, frente a
+  4.2 veces de BP.
+- Sobre la H sobrecompleta de Hamming, los pesos además corrigen el exceso de confianza: el error de
+  las probabilidades frente a MAP baja de 0.019 a 0.005 (Hamming(7,4)) y de 0.020 a 0.007 (Hamming(15,11)).
+- Robustez: el modelo entrenado entre 1 y 6 dB mejora a BP también fuera de ese rango (a 8 dB en
+  Hamming(15,11): 4.4 veces la BER de MAP frente a 19.5 de BP). El entrenado solo a 1 dB casi no
+  ayuda con poco ruido; el entrenado a 6 dB es peor que BP a 0–1 dB.
+- El BP neuronal tiene entre 95 y 8 835 parámetros y cuesta entre 0.004 y 0.04 ms por bloque,
+  frente a 1.4 ms de MAP en BCH(31,16).
+
+### Pregunta 3: estructura frente a datos (MLP)
+
+![Mensajes vistos y no vistos](results/fig_q3_generalizacion.png)
+
+| Código | k | MLP 128-64-32: BER / MAP @3 dB | MLP 512-256-128 | Copiar bits sistemáticos | Mejor BP neuronal |
+|---|---|---|---|---|---|
+| Hamming(7,4) | 4 | ×1.04 | – | ×4.7 | ×1.06 |
+| Hamming(15,11) | 11 | ×3.6 | ×2.3 | ×3.8 | ×1.09 |
+| BCH(31,16) | 16 | ×16.8 | ×16.1 | ×17.0 | ×2.9 |
+
+- Con k = 4 el MLP casi alcanza a MAP. Al crecer k se queda pegado a la referencia trivial de
+  copiar los bits sistemáticos: en BCH(31,16) no aprende nada del código, ni con 180 000 parámetros.
+- Generalización: entrenado con la mitad de los mensajes, el MLP falla por completo en los no vistos
+  de Hamming(7,4) (BER 0.46, prácticamente azar) y es 1.4–1.9 veces peor en los de Hamming(15,11).
+  En BCH la razón es 1.0 solo porque no aprendió nada más allá de la copia trivial. El BP neuronal,
+  entrenado únicamente con la palabra cero, tiene la misma BER en mensajes vistos y no vistos (razón
+  0.99–1.01), como predice la simetría.
+- En Hamming(7,4) el MLP entrenado con la mitad tiene, en los mensajes vistos, una BER menor que MAP.
+  No supera a MAP: resuelve un problema más fácil, porque solo distingue entre 8 palabras y no entre 16.
+
+### Limitaciones
+
+- Los puntos de MAP/ML a 5–6 dB en BCH(31,16) se detienen en el máximo de 200 000 bloques
+  (a 6 dB hay un solo error de bloque); son estimaciones con mucha incertidumbre.
+- El BP neuronal y el MLP se entrenaron una sola vez (una semilla). Las diferencias pequeñas, como
+  −1 % frente a 0 %, no son significativas.
+- Las curvas de MAP de las preguntas 2 y 3 vienen de la simulación del paso 6 (otras realizaciones
+  de ruido); las de BP, BP neuronal y MLP comparten el mismo ruido entre sí.
+
 ## Uso
 
 ```bash
@@ -97,8 +181,10 @@ python scripts/plot_sim.py   # figuras y tabla de la pregunta 1
 # Paso 7: BP neuronal (~1 min por modelo en CPU)
 python scripts/train_nbp.py
 python scripts/train_mlp.py                           # paso 8: MLP
+python scripts/train_mlp.py --big --code hamming1511  # MLP grande (también bch3116)
 python scripts/evaluate_learned.py --code hamming74   # y hamming1511, bch3116
 python scripts/eval_generalization.py                 # pregunta 3
+python scripts/plot_learned.py                        # figuras y tabla de las preguntas 2 y 3
 ```
 
 ### Configuración de la simulación
@@ -134,6 +220,7 @@ scripts/
   evaluate_learned.py  BER/BLER de BP neuronal (y MLP) vs BP -> results/learned_<code>.json
   train_mlp.py receptores MLP -> results/models/mlp_*.pt
   eval_generalization.py  pregunta 3: BER en mensajes vistos y no vistos -> results/generalization.json
+  plot_learned.py  figuras y tabla de las preguntas 2 y 3 -> results/fig_q2_*, fig_q3_*, tabla_q2q3.md
 tests/         pruebas de cada módulo
 results/       salidas de los experimentos
 ```

@@ -1,0 +1,33 @@
+Hamming(7,4) 0.0 dB (2s)  BER: BP-sistematica-T5=8.9e-02  NBP-sistematica-1dB=8.9e-02  NBP-sistematica-6dB=8.9e-02  NBP-sistematica-mix=8.9e-02
+Hamming(7,4) 1.0 dB (2s)  BER: BP-sistematica-T5=5.9e-02  NBP-sistematica-1dB=5.9e-02  NBP-sistematica-6dB=5.9e-02  NBP-sistematica-mix=5.9e-02
+Hamming(7,4) 2.0 dB (2s)  BER: BP-sistematica-T5=3.5e-02  NBP-sistematica-1dB=3.5e-02  NBP-sistematica-6dB=3.5e-02  NBP-sistematica-mix=3.5e-02
+Hamming(7,4) 3.0 dB (2s)  BER: BP-sistematica-T5=1.8e-02  NBP-sistematica-1dB=1.8e-02  NBP-sistematica-6dB=1.8e-02  NBP-sistematica-mix=1.8e-02
+Hamming(7,4) 4.0 dB (2s)  BER: BP-sistematica-T5=7.3e-03  NBP-sistematica-1dB=7.2e-03  NBP-sistematica-6dB=7.3e-03  NBP-sistematica-mix=7.2e-03
+Hamming(7,4) 5.0 dB (2s)  BER: BP-sistematica-T5=2.4e-03  NBP-sistematica-1dB=2.5e-03  NBP-sistematica-6dB=2.4e-03  NBP-sistematica-mix=2.4e-03
+Hamming(7,4) 6.0 dB (4s)  BER: BP-sistematica-T5=6.0e-04  NBP-sistematica-1dB=5.5e-04  NBP-sistematica-6dB=5.8e-04  NBP-sistematica-mix=5.8e-04
+Hamming(7,4) 7.0 dB (17s)  BER: BP-sistematica-T5=9.9e-05  NBP-sistematica-1dB=9.9e-05  NBP-sistematica-6dB=9.4e-05  NBP-sistematica-mix=9.8e-05
+Hamming(7,4) 8.0 dB (136s)  BER: BP-sistematica-T5=1.2e-05  NBP-sistematica-1dB=1.1e-05  NBP-sistematica-6dB=1.0e-05  NBP-sistematica-mix=1.0e-05
+Hamming(15,11) 0.0 dB (3s)  BER: BP-sistematica-T5=9.6e-02  NBP-sistematica-1dB=9.7e-02  NBP-sistematica-6dB=1.0e-01  NBP-sistematica-mix=9.7e-02
+Hamming(15,11) 1.0 dB (3s)  BER: BP-sistematica-T5=6.4e-02  NBP-sistematica-1dB=6.3e-02  NBP-sistematica-6dB=6.6e-02  NBP-sistematica-mix=6.4e-02
+Hamming(15,11) 2.0 dB (3s)  BER: BP-sistematica-T5=3.7e-02  NBP-sistematica-1dB=3.7e-02  NBP-sistematica-6dB=3.8e-02  NBP-sistematica-mix=3.6e-02
+Hamming(15,11) 3.0 dB (3s)  BER: BP-sistematica-T5=1.8e-02  NBP-sistematica-1dB=1.7e-02  NBP-sistematica-6dB=1.7e-02  NBP-sistematica-mix=1.6e-02
+Hamming(15,11) 4.0 dB (3s)  BER: BP-sistematica-T5=7.2e-03  NBP-sistematica-1dB=6.7e-03  NBP-sistematica-6dB=6.3e-03  NBP-sistematica-mix=6.2e-03
+Hamming(15,11) 5.0 dB (3s)  BER: BP-sistematica-T5=2.2e-03  NBP-sistematica-1dB=2.0e-03  NBP-sistematica-6dB=1.8e-03  NBP-sistematica-mix=1.7e-03
+Hamming(15,11) 6.0 dB (11s)  BER: BP-sistematica-T5=5.5e-04  NBP-sistematica-1dB=5.0e-04  NBP-sistematica-6dB=2.9e-04  NBP-sistematica-mix=3.0e-04
+Hamming(15,11) 7.0 dB (60s)  BER: BP-sistematica-T5=8.8e-05  NBP-sistematica-1dB=8.8e-05  NBP-sistematica-6dB=4.1e-05  NBP-sistematica-mix=4.8e-05
+Hamming(15,11) 8.0 dB (190s)  BER: BP-sistematica-T5=1.2e-05  NBP-sistematica-1dB=8.2e-06  NBP-sistematica-6dB=1.7e-06  NBP-sistematica-mix=2.6e-06
+Hamming(7,4) 1.0 {'MLP-half/vistos': '2.91e-02', 'MLP-full/vistos': '5.14e-02', 'NBP-sistematica-mix/vistos': '5.90e-02', 'MLP-half/no_vistos': '4.66e-01', 'MLP-full/no_vistos': '5.20e-02', 'NBP-sistematica-mix/no_vistos': '5.94e-02'}
+Hamming(7,4) 2.0 {'MLP-half/vistos': '1.55e-02', 'MLP-full/vistos': '2.90e-02', 'NBP-sistematica-mix/vistos': '3.47e-02', 'MLP-half/no_vistos': '4.62e-01', 'MLP-full/no_vistos': '2.91e-02', 'NBP-sistematica-mix/no_vistos': '3.43e-02'}
+Hamming(7,4) 3.0 {'MLP-half/vistos': '6.78e-03', 'MLP-full/vistos': '1.37e-02', 'NBP-sistematica-mix/vistos': '1.75e-02', 'MLP-half/no_vistos': '4.60e-01', 'MLP-full/no_vistos': '1.41e-02', 'NBP-sistematica-mix/no_vistos': '1.75e-02'}
+Hamming(7,4) 4.0 {'MLP-half/vistos': '2.58e-03', 'MLP-full/vistos': '5.46e-03', 'NBP-sistematica-mix/vistos': '7.44e-03', 'MLP-half/no_vistos': '4.55e-01', 'MLP-full/no_vistos': '5.71e-03', 'NBP-sistematica-mix/no_vistos': '7.37e-03'}
+Hamming(7,4) 5.0 {'MLP-half/vistos': '7.24e-04', 'MLP-full/vistos': '1.67e-03', 'NBP-sistematica-mix/vistos': '2.26e-03', 'MLP-half/no_vistos': '4.51e-01', 'MLP-full/no_vistos': '1.66e-03', 'NBP-sistematica-mix/no_vistos': '2.35e-03'}
+Hamming(15,11) 1.0 {'MLP-half/vistos': '7.99e-02', 'MLP-full/vistos': '8.70e-02', 'NBP-sistematica-mix/vistos': '6.42e-02', 'MLP-half/no_vistos': '1.06e-01', 'MLP-full/no_vistos': '8.74e-02', 'NBP-sistematica-mix/no_vistos': '6.49e-02'}
+Hamming(15,11) 2.0 {'MLP-half/vistos': '5.61e-02', 'MLP-full/vistos': '6.24e-02', 'NBP-sistematica-mix/vistos': '3.63e-02', 'MLP-half/no_vistos': '8.10e-02', 'MLP-full/no_vistos': '6.23e-02', 'NBP-sistematica-mix/no_vistos': '3.63e-02'}
+Hamming(15,11) 3.0 {'MLP-half/vistos': '3.66e-02', 'MLP-full/vistos': '4.15e-02', 'NBP-sistematica-mix/vistos': '1.71e-02', 'MLP-half/no_vistos': '5.96e-02', 'MLP-full/no_vistos': '4.14e-02', 'NBP-sistematica-mix/no_vistos': '1.67e-02'}
+Hamming(15,11) 4.0 {'MLP-half/vistos': '2.16e-02', 'MLP-full/vistos': '2.53e-02', 'NBP-sistematica-mix/vistos': '6.30e-03', 'MLP-half/no_vistos': '4.15e-02', 'MLP-full/no_vistos': '2.54e-02', 'NBP-sistematica-mix/no_vistos': '6.26e-03'}
+Hamming(15,11) 5.0 {'MLP-half/vistos': '1.12e-02', 'MLP-full/vistos': '1.36e-02', 'NBP-sistematica-mix/vistos': '1.59e-03', 'MLP-half/no_vistos': '2.70e-02', 'MLP-full/no_vistos': '1.38e-02', 'NBP-sistematica-mix/no_vistos': '1.66e-03'}
+BCH(31,16) 1.0 {'MLP-half/vistos': '1.28e-01', 'MLP-full/vistos': '1.28e-01', 'NBP-sistematica-mix/vistos': '1.01e-01', 'MLP-half/no_vistos': '1.28e-01', 'MLP-full/no_vistos': '1.28e-01', 'NBP-sistematica-mix/no_vistos': '1.01e-01'}
+BCH(31,16) 2.0 {'MLP-half/vistos': '1.01e-01', 'MLP-full/vistos': '1.01e-01', 'NBP-sistematica-mix/vistos': '6.10e-02', 'MLP-half/no_vistos': '1.01e-01', 'MLP-full/no_vistos': '1.01e-01', 'NBP-sistematica-mix/no_vistos': '6.10e-02'}
+BCH(31,16) 3.0 {'MLP-half/vistos': '7.60e-02', 'MLP-full/vistos': '7.63e-02', 'NBP-sistematica-mix/vistos': '3.06e-02', 'MLP-half/no_vistos': '7.70e-02', 'MLP-full/no_vistos': '7.67e-02', 'NBP-sistematica-mix/no_vistos': '3.08e-02'}
+BCH(31,16) 4.0 {'MLP-half/vistos': '5.42e-02', 'MLP-full/vistos': '5.45e-02', 'NBP-sistematica-mix/vistos': '1.26e-02', 'MLP-half/no_vistos': '5.49e-02', 'MLP-full/no_vistos': '5.47e-02', 'NBP-sistematica-mix/no_vistos': '1.27e-02'}
+BCH(31,16) 5.0 {'MLP-half/vistos': '3.61e-02', 'MLP-full/vistos': '3.64e-02', 'NBP-sistematica-mix/vistos': '4.24e-03', 'MLP-half/no_vistos': '3.64e-02', 'MLP-full/no_vistos': '3.62e-02', 'NBP-sistematica-mix/no_vistos': '4.18e-03'}

@@ -1,0 +1,171 @@
+{
+ "N_per_split": 200000,
+ "seed": 9090,
+ "codes": {
+  "hamming74": {
+   "name": "Hamming(7,4)",
+   "k": 4,
+   "n_seen": 8,
+   "params": {
+    "MLP": 11492
+   },
+   "rows": [
+    {
+     "ebn0_db": 1.0,
+     "MLP-half/vistos": 0.0290575,
+     "MLP-full/vistos": 0.05136,
+     "NBP-sistematica-mix/vistos": 0.0589575,
+     "MLP-half/no_vistos": 0.46559125,
+     "MLP-full/no_vistos": 0.05204,
+     "NBP-sistematica-mix/no_vistos": 0.05939
+    },
+    {
+     "ebn0_db": 2.0,
+     "MLP-half/vistos": 0.01551,
+     "MLP-full/vistos": 0.02900125,
+     "NBP-sistematica-mix/vistos": 0.034715,
+     "MLP-half/no_vistos": 0.46194875,
+     "MLP-full/no_vistos": 0.02907,
+     "NBP-sistematica-mix/no_vistos": 0.034305
+    },
+    {
+     "ebn0_db": 3.0,
+     "MLP-half/vistos": 0.0067825,
+     "MLP-full/vistos": 0.013725,
+     "NBP-sistematica-mix/vistos": 0.0174525,
+     "MLP-half/no_vistos": 0.45997625,
+     "MLP-full/no_vistos": 0.01410125,
+     "NBP-sistematica-mix/no_vistos": 0.0175475
+    },
+    {
+     "ebn0_db": 4.0,
+     "MLP-half/vistos": 0.0025825,
+     "MLP-full/vistos": 0.0054575,
+     "NBP-sistematica-mix/vistos": 0.0074425,
+     "MLP-half/no_vistos": 0.45525,
+     "MLP-full/no_vistos": 0.00571,
+     "NBP-sistematica-mix/no_vistos": 0.00737375
+    },
+    {
+     "ebn0_db": 5.0,
+     "MLP-half/vistos": 0.00072375,
+     "MLP-full/vistos": 0.0016675,
+     "NBP-sistematica-mix/vistos": 0.00226375,
+     "MLP-half/no_vistos": 0.45118,
+     "MLP-full/no_vistos": 0.00165625,
+     "NBP-sistematica-mix/no_vistos": 0.00235
+    }
+   ]
+  },
+  "hamming1511": {
+   "name": "Hamming(15,11)",
+   "k": 11,
+   "n_seen": 1024,
+   "params": {
+    "MLP": 12747
+   },
+   "rows": [
+    {
+     "ebn0_db": 1.0,
+     "MLP-half/vistos": 0.07992909090909091,
+     "MLP-full/vistos": 0.08697727272727272,
+     "NBP-sistematica-mix/vistos": 0.06415045454545455,
+     "MLP-half/no_vistos": 0.10564318181818182,
+     "MLP-full/no_vistos": 0.08743545454545455,
+     "NBP-sistematica-mix/no_vistos": 0.064855
+    },
+    {
+     "ebn0_db": 2.0,
+     "MLP-half/vistos": 0.05614227272727273,
+     "MLP-full/vistos": 0.06237227272727273,
+     "NBP-sistematica-mix/vistos": 0.036340454545454544,
+     "MLP-half/no_vistos": 0.08103181818181818,
+     "MLP-full/no_vistos": 0.062326818181818185,
+     "NBP-sistematica-mix/no_vistos": 0.036283636363636365
+    },
+    {
+     "ebn0_db": 3.0,
+     "MLP-half/vistos": 0.03657909090909091,
+     "MLP-full/vistos": 0.041531818181818184,
+     "NBP-sistematica-mix/vistos": 0.017107727272727274,
+     "MLP-half/no_vistos": 0.05957727272727273,
+     "MLP-full/no_vistos": 0.04143045454545455,
+     "NBP-sistematica-mix/no_vistos": 0.016736818181818183
+    },
+    {
+     "ebn0_db": 4.0,
+     "MLP-half/vistos": 0.021559545454545456,
+     "MLP-full/vistos": 0.025315,
+     "NBP-sistematica-mix/vistos": 0.006295,
+     "MLP-half/no_vistos": 0.041455,
+     "MLP-full/no_vistos": 0.02536,
+     "NBP-sistematica-mix/no_vistos": 0.006261363636363636
+    },
+    {
+     "ebn0_db": 5.0,
+     "MLP-half/vistos": 0.011183636363636364,
+     "MLP-full/vistos": 0.013611818181818182,
+     "NBP-sistematica-mix/vistos": 0.0015895454545454546,
+     "MLP-half/no_vistos": 0.027013636363636365,
+     "MLP-full/no_vistos": 0.013801818181818182,
+     "NBP-sistematica-mix/no_vistos": 0.0016636363636363637
+    }
+   ]
+  },
+  "bch3116": {
+   "name": "BCH(31,16)",
+   "k": 16,
+   "n_seen": 32768,
+   "params": {
+    "MLP": 14960
+   },
+   "rows": [
+    {
+     "ebn0_db": 1.0,
+     "MLP-half/vistos": 0.1276709375,
+     "MLP-full/vistos": 0.127994375,
+     "NBP-sistematica-mix/vistos": 0.100895,
+     "MLP-half/no_vistos": 0.1280484375,
+     "MLP-full/no_vistos": 0.1277765625,
+     "NBP-sistematica-mix/no_vistos": 0.1005534375
+    },
+    {
+     "ebn0_db": 2.0,
+     "MLP-half/vistos": 0.100851875,
+     "MLP-full/vistos": 0.10117125,
+     "NBP-sistematica-mix/vistos": 0.061003125,
+     "MLP-half/no_vistos": 0.1014625,
+     "MLP-full/no_vistos": 0.1012721875,
+     "NBP-sistematica-mix/no_vistos": 0.0609534375
+    },
+    {
+     "ebn0_db": 3.0,
+     "MLP-half/vistos": 0.076039375,
+     "MLP-full/vistos": 0.0763125,
+     "NBP-sistematica-mix/vistos": 0.030555625,
+     "MLP-half/no_vistos": 0.0769696875,
+     "MLP-full/no_vistos": 0.076701875,
+     "NBP-sistematica-mix/no_vistos": 0.03079
+    },
+    {
+     "ebn0_db": 4.0,
+     "MLP-half/vistos": 0.054215,
+     "MLP-full/vistos": 0.054545625,
+     "NBP-sistematica-mix/vistos": 0.012580625,
+     "MLP-half/no_vistos": 0.054871875,
+     "MLP-full/no_vistos": 0.0547265625,
+     "NBP-sistematica-mix/no_vistos": 0.01268
+    },
+    {
+     "ebn0_db": 5.0,
+     "MLP-half/vistos": 0.0361234375,
+     "MLP-full/vistos": 0.03640125,
+     "NBP-sistematica-mix/vistos": 0.00423625,
+     "MLP-half/no_vistos": 0.036415,
+     "MLP-full/no_vistos": 0.0362375,
+     "NBP-sistematica-mix/no_vistos": 0.0041828125
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,25 @@
+Hamming(7,4) 0.0 dB (3s)  BLER: dura=2.6e-01  ML=1.8e-01  BP-sistematica-T20=2.1e-01  BP-sobrecompleta-T20=1.8e-01
+Hamming(7,4) 1.0 dB (3s)  BLER: dura=1.9e-01  ML=1.2e-01  BP-sistematica-T20=1.4e-01  BP-sobrecompleta-T20=1.2e-01
+Hamming(7,4) 2.0 dB (2s)  BLER: dura=1.2e-01  ML=6.2e-02  BP-sistematica-T20=7.8e-02  BP-sobrecompleta-T20=6.5e-02
+Hamming(7,4) 3.0 dB (3s)  BLER: dura=7.5e-02  ML=3.1e-02  BP-sistematica-T20=4.0e-02  BP-sobrecompleta-T20=3.3e-02
+Hamming(7,4) 4.0 dB (3s)  BLER: dura=3.6e-02  ML=1.2e-02  BP-sistematica-T20=1.7e-02  BP-sobrecompleta-T20=1.3e-02
+Hamming(7,4) 5.0 dB (3s)  BLER: dura=1.6e-02  ML=3.1e-03  BP-sistematica-T20=4.7e-03  BP-sobrecompleta-T20=3.6e-03
+Hamming(7,4) 6.0 dB (7s)  BLER: dura=5.3e-03  ML=7.8e-04  BP-sistematica-T20=1.3e-03  BP-sobrecompleta-T20=8.5e-04
+Hamming(7,4) 7.0 dB (41s)  BLER: dura=1.4e-03  ML=1.1e-04  BP-sistematica-T20=2.1e-04  BP-sobrecompleta-T20=1.2e-04
+Hamming(7,4) 8.0 dB (245s)  BLER: dura=3.1e-04  ML=1.1e-05  BP-sistematica-T20=2.6e-05  BP-sobrecompleta-T20=1.2e-05
+Hamming(15,11) 0.0 dB (3s)  BLER: dura=5.2e-01  ML=3.9e-01  BP-sistematica-T20=5.1e-01  BP-sobrecompleta-T20=3.9e-01
+Hamming(15,11) 1.0 dB (3s)  BLER: dura=3.8e-01  ML=2.4e-01  BP-sistematica-T20=3.5e-01  BP-sobrecompleta-T20=2.5e-01
+Hamming(15,11) 2.0 dB (3s)  BLER: dura=2.5e-01  ML=1.3e-01  BP-sistematica-T20=2.0e-01  BP-sobrecompleta-T20=1.4e-01
+Hamming(15,11) 3.0 dB (3s)  BLER: dura=1.4e-01  ML=5.1e-02  BP-sistematica-T20=9.1e-02  BP-sobrecompleta-T20=5.9e-02
+Hamming(15,11) 4.0 dB (3s)  BLER: dura=6.5e-02  ML=1.8e-02  BP-sistematica-T20=3.6e-02  BP-sobrecompleta-T20=2.1e-02
+Hamming(15,11) 5.0 dB (4s)  BLER: dura=2.1e-02  ML=3.8e-03  BP-sistematica-T20=9.4e-03  BP-sobrecompleta-T20=5.0e-03
+Hamming(15,11) 6.0 dB (22s)  BLER: dura=6.4e-03  ML=5.2e-04  BP-sistematica-T20=1.5e-03  BP-sobrecompleta-T20=7.2e-04
+Hamming(15,11) 7.0 dB (235s)  BLER: dura=8.9e-04  ML=4.8e-05  BP-sistematica-T20=2.5e-04  BP-sobrecompleta-T20=6.7e-05
+Hamming(15,11) 8.0 dB (343s)  BLER: dura=1.4e-04  ML=3.0e-06  BP-sistematica-T20=2.3e-05  BP-sobrecompleta-T20=3.0e-06
+BCH(31,16) 0.0 dB (10s)  BLER: dura=6.4e-01  ML=3.2e-01  BP-sistematica-T20=7.2e-01  BP-ciclica-T20=7.3e-01  BP-combinada-T20=8.0e-01  BP-sobrecompleta-T20=5.8e-01
+BCH(31,16) 1.0 dB (10s)  BLER: dura=4.7e-01  ML=1.7e-01  BP-sistematica-T20=5.5e-01  BP-ciclica-T20=5.3e-01  BP-combinada-T20=6.2e-01  BP-sobrecompleta-T20=3.8e-01
+BCH(31,16) 2.0 dB (10s)  BLER: dura=2.9e-01  ML=5.5e-02  BP-sistematica-T20=3.4e-01  BP-ciclica-T20=3.1e-01  BP-combinada-T20=4.0e-01  BP-sobrecompleta-T20=1.8e-01
+BCH(31,16) 3.0 dB (16s)  BLER: dura=1.5e-01  ML=1.8e-02  BP-sistematica-T20=1.9e-01  BP-ciclica-T20=1.4e-01  BP-combinada-T20=2.2e-01  BP-sobrecompleta-T20=6.9e-02
+BCH(31,16) 4.0 dB (67s)  BLER: dura=5.6e-02  ML=2.2e-03  BP-sistematica-T20=8.1e-02  BP-ciclica-T20=4.2e-02  BP-combinada-T20=9.4e-02  BP-sobrecompleta-T20=1.8e-02
+BCH(31,16) 5.0 dB (294s)  BLER: dura=1.5e-02  ML=1.7e-04  BP-sistematica-T20=2.6e-02  BP-ciclica-T20=9.2e-03  BP-combinada-T20=2.7e-02  BP-sobrecompleta-T20=3.3e-03
+BCH(31,16) 6.0 dB (321s)  BLER: dura=2.7e-03  ML=5.0e-06  BP-sistematica-T20=7.4e-03  BP-ciclica-T20=1.3e-03  BP-combinada-T20=7.3e-03  BP-sobrecompleta-T20=4.0e-04
