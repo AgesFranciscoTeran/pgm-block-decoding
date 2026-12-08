@@ -87,7 +87,8 @@ def draw(ax, data, name, metric, color, marker, label, ls="-", lw=2.0):
             ax.plot(xi, yi, marker="v", ms=8, color=color, mfc="white", zorder=4)
         else:
             ax.plot(xi, yi, marker=marker, ms=8 if marker != "*" else 11, color=color,
-                    mfc="white" if h else color, mec="white" if not h else color,
+                    mfc="white" if h else color,
+                    mec=color if (h or marker in "x+") else "white",
                     mew=1.2, zorder=4)
 
 
@@ -115,6 +116,9 @@ def fig_curves(code_key, data):
     axes[0].set_title(f"{data['code']}: BER", loc="left")
     axes[1].set_title(f"{data['code']}: BLER", loc="left")
     h, l = axes[0].get_legend_handles_labels()
+    h += [plt.Line2D([], [], ls="none", marker="o", ms=8, color="#777777", mfc="white"),
+          plt.Line2D([], [], ls="none", marker="v", ms=8, color="#777777", mfc="white")]
+    l += ["hueco: < 100 errores (máx. de bloques)", "sin errores: cota 3/N"]
     fig.legend(h, l, loc="outside right center", fontsize=9)
     out = RES / f"fig_ber_bler_{code_key}.png"
     fig.savefig(out, dpi=160)
@@ -183,8 +187,10 @@ def fig_bch_h(data):
             r = ratio_at(data, f"BP-{v}-T20", "MAP-bit", db)
             if r:
                 ax.plot(c4, r, marker=mk, ms=10, color=c, mfc=c if fill else "white", ls="none")
-        ax.annotate(f"{lab}\n({H.shape[0]} filas)", (c4, ratio_at(data, f"BP-{v}-T20", "MAP-bit", 4.0)),
-                    textcoords="offset points", xytext=(8, 4), fontsize=9, color=TEXT)
+        y_lab = ratio_at(data, f"BP-{v}-T20", "MAP-bit", 4.0) or ratio_at(data, f"BP-{v}-T20", "MAP-bit", 2.0)
+        if y_lab:
+            ax.annotate(f"{lab}\n({H.shape[0]} filas)", (c4, y_lab),
+                        textcoords="offset points", xytext=(8, 4), fontsize=9, color=TEXT)
     ax.plot([], [], "o", color="#777777", mfc="white", label="2 dB")
     ax.plot([], [], "o", color="#777777", label="4 dB")
     ax.axhline(1.0, color="#111111", lw=1, ls="--")
