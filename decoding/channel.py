@@ -51,3 +51,11 @@ def ber_bpsk_uncoded(ebn0_db):
     """BER teórica de BPSK sin codificar: Q(sqrt(2 Eb/N0)) = erfc(sqrt(Eb/N0)) / 2."""
     gamma_b = 10.0 ** (np.asarray(ebn0_db, dtype=np.float64) / 10.0)
     return 0.5 * np.vectorize(math.erfc)(np.sqrt(gamma_b))
+
+
+def ber_systematic_hard(ebn0_db, rate):
+    """BER de la decisión dura sobre los bits sistemáticos de la transmisión CODIFICADA,
+    sin decodificar: Q(sqrt(2 R Eb/N0)). Es lo que logra un receptor que solo copia los k
+    bits de información; cualquier decodificador útil debe quedar por debajo."""
+    gamma_b = 10.0 ** (np.asarray(ebn0_db, dtype=np.float64) / 10.0)
+    return 0.5 * np.vectorize(math.erfc)(np.sqrt(rate * gamma_b))

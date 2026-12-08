@@ -15,10 +15,12 @@ import sys
 from pathlib import Path
 
 import matplotlib
+import matplotlib.patches
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -26,6 +28,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from decoding.codes import CODES, get_code  # noqa: E402
 from plot_sim import H_STYLE, TEXT, RES  # noqa: E402  (mismo estilo y colores por H)
+from decoding.channel import ber_systematic_hard  # noqa: E402
 
 MLP_COLOR = "#ee7fac"      # slot 5 de la paleta categórica: entidad nueva, no reutiliza un color de H
 ROBUST = {"BP-sistematica-T5": ("#8a8a8a", "x", "BP clásico (T=5)"),
@@ -66,7 +69,14 @@ def fig_nbp(key, sim, lrn):
         x, y = curve(lrn, f"NBP-{v}-mix")
         ax.plot(x, y, "-", color=c, lw=2, marker=mk, ms=8, mec="white", label=f"BP neuronal {lab}")
     x, y = curve(lrn, "MLP-full")
-    ax.plot(x, y, "-", color=MLP_COLOR, lw=2, marker="P", ms=9, mec="white", label="MLP (full)")
+    ax.plot(x, y, "-", color=MLP_COLOR, lw=2, marker="P", ms=9, mec="white", label="MLP 128-64-32")
+    x, y = curve(lrn, "MLP-full-grande")
+    if len(x):
+        ax.plot(x, y, "--", color=MLP_COLOR, lw=2, marker="P", ms=9, mfc="white",
+                label="MLP 512-256-128")
+    xs = np.array([p["ebn0_db"] for p in lrn["points"]])
+    ax.plot(xs, ber_systematic_hard(xs, code.rate), "--", color="#b0b0b0", lw=1.5,
+            label="copiar bits sistemáticos (sin decodificar)")
     x, y = curve(sim, "MAP-bit")
     ax.plot(x, y, "-", color="#111111", lw=2, marker="*", ms=10, label="MAP por bit (exacto)")
     ax.set_yscale("log")
@@ -104,7 +114,9 @@ def fig_robustness(sims, lrns):
         ax.grid(True)
     axes[0].set_ylabel("BER / BER de MAP  (H sistemática)")
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="outside lower center", ncol=4, fontsize=9)
+    h.append(matplotlib.patches.Patch(color="#f2f2f2"))
+    l.append("rango de entrenamiento del modelo 1–6 dB")
+    fig.legend(h, l, loc="outside lower center", ncol=3, fontsize=9)
     out = RES / "fig_q2_robustez.png"
     fig.savefig(out, dpi=160)
     plt.close(fig)
@@ -125,6 +137,8 @@ def fig_generalization(gen):
                     ms=8, lw=2, mec="white", label=f"{lab}: vistos")
             ax.plot(x, [max(r[f"{name}/no_vistos"], 1e-7) for r in rows], "--", color=c,
                     marker=mk, ms=8, lw=2, mfc="white", label=f"{lab}: no vistos")
+        ax.plot(x, ber_systematic_hard(np.array(x), get_code(key).rate), "--", color="#b0b0b0",
+                lw=1.5, label="copiar bits sistemáticos (sin decodificar)")
         ax.set_yscale("log")
         ax.set_title(f"{gen['codes'][key]['name']}  ({gen['codes'][key]['n_seen']} mensajes vistos)",
                      loc="left", fontsize=10)
@@ -144,7 +158,7 @@ def tables(sims, lrns, gen):
          "## BP neuronal frente a BP y MAP (T = 5, entrenado con Eb/N0 en [1, 6] dB)", "",
          "Brecha cerrada = (BER_BP − BER_NBP) / (BER_BP − BER_MAP), al Eb/N0 indicado.",
          "100 % = BP neuronal alcanza a MAP; 0 % = no mejora a BP; negativo = empeora.", "",
-         "| Código | H | Parámetros NBP | BER/MAP BP @3 dB | BER/MAP NBP @3 dB | Brecha cerrada @3 dB "
+         "| Código | H | Parámetros NBP | BER/MAP de BP (T=5) @3 dB | BER/MAP del método @3 dB | Brecha cerrada @3 dB "
          "| Brecha cerrada @5 dB | MAE p BP | MAE p NBP | ms/bloque NBP |",
          "|---|---|---|---|---|---|---|---|---|---|"]
     for key in CODES:
@@ -166,12 +180,17 @@ def tables(sims, lrns, gen):
             L.append(f"| {code.name} | {H_STYLE[v][2]} | {params} | ×{cells[0][0]:.2f} | ×{cells[0][1]:.2f} | "
                      f"{100 * cells[0][2]:.0f} % | {100 * cells[1][2]:.0f} % | {mae(f'BP-{v}-T5'):.3f} | "
                      f"{mae(nb):.3f} | {ms:.3f} |")
-        mlp = next((p for p in lrns[key]["points"] if p["ebn0_db"] == 3.0), None)
-        if mlp and "MLP-full" in mlp["decoders"]:
-            ckpt_params = gen["codes"][key]["params"]["MLP"] if gen and key in gen["codes"] else "–"
-            L.append(f"| {code.name} | MLP-full (sin H) | {ckpt_params} | – | "
-                     f"×{mlp['decoders']['MLP-full']['ber'] / map_ber(sims[key], 3.0):.2f} | – | – | – | – | "
-                     f"{np.mean([p['decoders']['MLP-full']['ms_per_block'] for p in lrns[key]['points']]):.3f} |")
+        p3 = next(p for p in lrns[key]["points"] if p["ebn0_db"] == 3.0)
+        triv = float(ber_systematic_hard(3.0, code.rate)) / map_ber(sims[key], 3.0)
+        L.append(f"| {code.name} | copiar bits sistemáticos | 0 | – | ×{triv:.2f} | – | – | – | – | – |")
+        for tag in ("full", "full-grande"):
+            name = f"MLP-{tag}"
+            if name not in p3["decoders"]:
+                continue
+            ck = torch.load(ROOT / "results" / "models" / f"mlp_{key}_{tag}.pt", weights_only=False)
+            L.append(f"| {code.name} | {name} (sin H) | {ck['config']['params']} | – | "
+                     f"×{p3['decoders'][name]['ber'] / map_ber(sims[key], 3.0):.2f} | – | – | – | – | "
+                     f"{np.mean([p['decoders'][name]['ms_per_block'] for p in lrns[key]['points']]):.3f} |")
     if gen:
         L += ["", "## Generalización a mensajes no vistos (pregunta 3)", "",
               "BER en mensajes no vistos / BER en mensajes vistos (1 = generaliza perfecto).", "",

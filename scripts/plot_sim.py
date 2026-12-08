@@ -138,29 +138,32 @@ def table_q1(all_data):
     lines = [
         "# Pregunta 1: estructura del grafo y brecha de BP frente a la inferencia exacta",
         "",
-        "Brecha = Eb/N0 de BP − Eb/N0 de ML para BLER = 1e-3 (interpolación en log10 BLER).",
-        "“>” indica que BP no llega a BLER = 1e-3 en el rango simulado.",
+        "Brecha a BLER = x: Eb/N0 de BP − Eb/N0 de ML para llegar a esa BLER (interpolación en",
+        "log10 BLER). “> d” indica que BP no llega a esa BLER en el rango simulado (cota inferior).",
         "BER/MAP = BER de BP dividida por la BER de MAP por bit, al Eb/N0 indicado.",
-        "MAE p = error absoluto medio de p(c_i=1|y) de BP frente a MAP (promedio sobre todos",
-        "los puntos de Eb/N0). Válida = fracción de bloques en que BP termina en una palabra código.",
+        "MAE p = error absoluto medio de p(c_i=1|y) de BP frente a MAP (promedio sobre los puntos",
+        "de Eb/N0). Válida = fracción de bloques en que BP termina en una palabra código.",
         "",
-        "| Código | H | Filas | Cintura | Ciclos 4 | Brecha T=5 (dB) | Brecha T=20 (dB) "
-        "| BER/MAP T=20 @2 dB | BER/MAP T=20 @4 dB | MAE p T=20 | Válida T=20 @2 dB | ms/bloque T=20 |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Código | H | Filas | Cintura | Ciclos 4 | Brecha 1e-2 T=5 | Brecha 1e-2 T=20 "
+        "| Brecha 1e-3 T=5 | Brecha 1e-3 T=20 | BER/MAP T=20 @2 dB | BER/MAP T=20 @4 dB "
+        "| MAE p T=20 | Válida T=20 @2 dB | ms/bloque T=20 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for key, data in all_data.items():
         code = get_code(key)
         x = [p["ebn0_db"] for p in data["points"]]
-        ml = snr_at_bler(x, [p["decoders"]["ML"]["bler"] for p in data["points"]])
-        lines.append(f"| {code.name} | ML (referencia) | – | – | – | "
-                     f"{'%.2f dB' % ml if ml is not None else '>'} | | | | | | "
-                     f"{np.mean([p['decoders']['ML']['ms_per_block'] for p in data['points']]):.3f} |")
+        bl = lambda name: [p["decoders"][name]["bler"] for p in data["points"]]
+        ml = {t: snr_at_bler(x, bl("ML"), t) for t in (1e-2, 1e-3)}
+        ms_ml = np.mean([p["decoders"]["ML"]["ms_per_block"] for p in data["points"]])
+        lines.append(f"| {code.name} | ML (referencia: {ml[1e-2]:.2f} dB a 1e-2, {ml[1e-3]:.2f} dB a 1e-3) "
+                     f"| – | – | – | 0 | 0 | 0 | 0 | ×1 | ×1 | 0 | – | {ms_ml:.3f} |")
         for v, H in code.H.items():
             cells = []
-            for T in (5, 20):
-                s = snr_at_bler(x, [p["decoders"][f"BP-{v}-T{T}"]["bler"] for p in data["points"]])
-                cells.append(f"{s - ml:+.2f}" if (s is not None and ml is not None)
-                             else f"> {x[-1] - (ml or 0):.1f}" if ml is not None else "n/d")
+            for target in (1e-2, 1e-3):
+                for T in (5, 20):
+                    s_ = snr_at_bler(x, bl(f"BP-{v}-T{T}"), target)
+                    cells.append(f"{s_ - ml[target]:+.2f}" if s_ is not None
+                                 else f"> {x[-1] - ml[target]:.1f}")
             n = f"BP-{v}-T20"
             r2, r4 = ratio_at(data, n, "MAP-bit", 2.0), ratio_at(data, n, "MAP-bit", 4.0)
             mae = np.mean([p["decoders"][n]["mae_p_vs_map"] for p in data["points"]
@@ -170,7 +173,7 @@ def table_q1(all_data):
             g = girth(H)
             lines.append(
                 f"| {code.name} | {H_STYLE[v][2]} | {H.shape[0]} | {g if np.isfinite(g) else '∞'} | "
-                f"{count_4cycles(H)} | {cells[0]} | {cells[1]} | "
+                f"{count_4cycles(H)} | " + " | ".join(cells) + " | "
                 f"{'×%.1f' % r2 if r2 else '–'} | {'×%.1f' % r4 if r4 else '–'} | {mae:.3f} | "
                 f"{val:.3f} | {ms:.3f} |")
     (RES / "tabla_q1.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -189,8 +192,9 @@ def fig_bch_h(data):
                 ax.plot(c4, r, marker=mk, ms=10, color=c, mfc=c if fill else "white", ls="none")
         y_lab = ratio_at(data, f"BP-{v}-T20", "MAP-bit", 4.0) or ratio_at(data, f"BP-{v}-T20", "MAP-bit", 2.0)
         if y_lab:
+            offset = {"combinada": (-95, -4), "sistematica": (10, -22)}.get(v, (10, 4))
             ax.annotate(f"{lab}\n({H.shape[0]} filas)", (c4, y_lab),
-                        textcoords="offset points", xytext=(8, 4), fontsize=9, color=TEXT)
+                        textcoords="offset points", xytext=offset, fontsize=9, color=TEXT)
     ax.plot([], [], "o", color="#777777", mfc="white", label="2 dB")
     ax.plot([], [], "o", color="#777777", label="4 dB")
     ax.axhline(1.0, color="#111111", lw=1, ls="--")
@@ -199,6 +203,7 @@ def fig_bch_h(data):
     ax.set_ylabel("BER de BP (T=20) / BER de MAP")
     ax.set_title("BCH(31,16): mismo código, distinta H", loc="left")
     ax.set_ylim(bottom=0)
+    ax.set_xlim(0, 1050)
     ax.grid(True)
     ax.legend(loc="upper left")
     out = RES / "fig_q1_bch_h.png"

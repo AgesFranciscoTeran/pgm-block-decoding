@@ -9,6 +9,9 @@ Eb/N0 uniforme en [1, 6] dB, igual que el BP neuronal principal):
 - "full": mensajes de los 2^k posibles.
 - "half": solo la mitad de los mensajes (decoding.mlp.message_split con semilla fija),
           para medir generalización a palabras no vistas.
+Con --big, en lugar de los anteriores, entrena "full-grande" (512-256-128, ~15 veces más
+parámetros) con todos los mensajes: comprueba si el estancamiento del MLP en
+Hamming(15,11) y BCH(31,16) se debe al tamaño de la red.
 
 Salida: results/models/mlp_<code>_<tag>.pt (pesos y configuración).
 """
@@ -31,6 +34,7 @@ BATCH = 1000
 LR = 1e-3
 SNR = (1.0, 6.0)
 SEED = 7070
+BIG = (512, 256, 128)
 
 
 def main():
@@ -38,6 +42,7 @@ def main():
     ap.add_argument("--code", choices=CODES)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--steps", type=int, default=STEPS)
+    ap.add_argument("--big", action="store_true", help="entrena solo MLP full-grande")
     args = ap.parse_args()
     torch.set_num_threads(args.threads)
     (ROOT / "results" / "models").mkdir(parents=True, exist_ok=True)
@@ -46,16 +51,18 @@ def main():
         code = get_code(code_key)
         seed = SEED + CODES.index(code_key)
         seen, _ = message_split(code.k, seed)
-        for tag, pool in [("full", None), ("half", seen)]:
-            model = MLP(code.n, code.k)
+        jobs = ([("full-grande", None, BIG)] if args.big
+                else [("full", None, HIDDEN), ("half", seen, HIDDEN)])
+        for tag, pool, hidden in jobs:
+            model = MLP(code.n, code.k, hidden)
             t0 = time.time()
             hist = train(model, code, args.steps, BATCH, SNR, seed, lr=LR, msg_pool=pool)
-            cfg = dict(code=code_key, tag=tag, n=code.n, k=code.k, hidden=list(HIDDEN),
+            cfg = dict(code=code_key, tag=tag, n=code.n, k=code.k, hidden=list(hidden),
                        steps=args.steps, batch=BATCH, lr=LR, snr=list(SNR), seed=seed,
                        split_seed=seed, params=model.num_params(),
                        train_seconds=time.time() - t0, history=hist)
             save(model, model_path(code_key, tag), cfg)
-            print(f"{code.name:15s} MLP-{tag:4s} params={cfg['params']:6d} "
+            print(f"{code.name:15s} MLP-{tag:11s} params={cfg['params']:6d} "
                   f"pérdida {hist[0][1]:.4f} -> {hist[-1][1]:.4f} ({cfg['train_seconds']:.0f}s)",
                   flush=True)
 

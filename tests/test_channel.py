@@ -47,3 +47,12 @@ def test_uncoded_ber_matches_theory(ebn0_db):
     y = bpsk(c) + sigma * rng.standard_normal(N)
     ber = np.mean((y < 0) != c)
     assert ber == pytest.approx(float(ber_bpsk_uncoded(ebn0_db)), rel=0.05)
+
+
+def test_systematic_hard_baseline_matches_simulation():
+    """Copiar los bits sistemáticos de la transmisión codificada: BER = Q(sqrt(2 R Eb/N0))."""
+    from decoding.channel import ber_systematic_hard
+    code = get_code("bch3116")
+    t = transmit(code, 40_000, 2.0, np.random.default_rng(4))
+    ber = ((t["llr"][:, : code.k] < 0) != t["m"]).mean()
+    assert ber == pytest.approx(float(ber_systematic_hard(2.0, code.rate)), rel=0.03)
