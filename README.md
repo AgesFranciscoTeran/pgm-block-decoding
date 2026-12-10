@@ -1,7 +1,7 @@
 # Decodificación de códigos de bloque mediante inferencia probabilística y aprendizaje automático
 
 Proyecto final de **MAC 4003 Modelos Gráficos Probabilísticos** (NRC 3652, Prof. Diego Morales).
-Francisco Terán, diciembre 2026.
+Francisco Terán, diciembre 2026. Presentación: [`docs/presentacion.pdf`](docs/presentacion.pdf).
 
 Se comparan, sobre códigos Hamming y BCH transmitidos con BPSK por un canal AWGN:
 
@@ -67,7 +67,9 @@ BCH(31,16) se construye con el polinomio generador $g(x)$ = 107657 (octal) de Li
    BCE, Adam lr = 1e-3, 20 000 pasos de 1000 bloques, Eb/N0 uniforme en [1, 6] dB (igual que el
    BP neuronal). Dos modelos por código: "full" (todos los mensajes) y "half" (solo la mitad de
    los 2^k mensajes); el segundo se evalúa por separado en mensajes vistos y no vistos.
-10. **Semillas fijas** (`numpy.random.default_rng(seed)`) en todas las simulaciones.
+10. **Semillas fijas** (`numpy.random.default_rng(seed)`) en todas las simulaciones y en los
+    entrenamientos. Excepción: los MLP "full" y "full-grande" publicados se entrenaron antes de fijar
+    la semilla de sus pesos iniciales, así que el script actual da pesos distintos (ver Limitaciones).
 
 ## Estructura del grafo
 
@@ -90,7 +92,7 @@ Todas las BER se miden sobre los k bits de información.
 ### Pregunta 1: inferencia exacta frente a BP, y estructura del grafo
 
 ![BER y BLER de BCH(31,16)](results/fig_ber_bler_bch3116.png)
-![BCH(31,16): misma H, distinto grafo](results/fig_q1_bch_h.png)
+![BCH(31,16): mismo código, distinta H](results/fig_q1_bch_h.png)
 
 | Código | H | Ciclos de longitud 4 | Brecha de BP (T=20) frente a ML a BLER = 1e-2 |
 |---|---|---|---|
@@ -106,8 +108,9 @@ Todas las BER se miden sobre los k bits de información.
 - La cintura es 4 en todas las H, así que no distingue entre ellas; el número de ciclos de
   longitud 4 sí lo hace. Con el mismo código y el mismo número de filas, la H cíclica (172 ciclos)
   pierde 0.8 dB menos que la sistemática (911) y la combinada (903), que se comportan igual.
-- En BCH, BP sobre la H sistemática es peor que la decisión dura con síndrome a 5–6 dB.
-- La H sobrecompleta es la mejor aunque tiene más ciclos: las filas redundantes dan más
+- En BCH, BP (T=20) sobre la H sistemática pierde frente a la decisión dura con síndrome: en BLER
+  en todo el rango simulado (0–6 dB) y en BER desde 4 dB.
+- La H sobrecompleta es la mejor aunque tiene más ciclos que otras (la sistemática en Hamming, la cíclica en BCH): las filas redundantes dan más
   información a cada bit. Pero BP sobre ella es demasiado seguro de sí mismo: en Hamming el error
   de sus probabilidades frente a MAP es casi el doble que con la H sistemática.
 
@@ -125,15 +128,19 @@ Fracción de la brecha BP–MAP que cierra el BP neuronal (T = 5):
 | BCH(31,16) @3 dB | 35 % | 7 % | 19 % | 40 % |
 | BCH(31,16) @5 dB | 73 % | 34 % | 56 % | 69 % |
 
-- El BP neuronal ayuda más donde BP es peor: casi nada en Hamming(7,4) con la H sistemática
-  (3 ciclos de longitud 4) y hasta 73 % en BCH(31,16) con la sistemática (911 ciclos). La mejor
-  combinación es BP neuronal sobre la H sobrecompleta: 2.9 veces la BER de MAP a 3 dB, frente a
-  4.2 veces de BP.
+- Con la H sistemática, la fracción que cierra crece con el código: nada en Hamming(7,4), 23 % en
+  Hamming(15,11) y 35 % en BCH(31,16) a 3 dB (73 % a 5 dB). No es una regla para cualquier H: en BCH,
+  la combinada parte casi tan mal como la sistemática y mejora menos (19 %), y la sobrecompleta, que
+  parte mejor, es la que más mejora a 3 dB (40 %).
+- La mejor combinación en los tres códigos es BP neuronal sobre la H sobrecompleta. En BCH a 3 dB
+  queda a 2.9 veces la BER de MAP, frente a 4.2 veces de BP.
 - Sobre la H sobrecompleta de Hamming, los pesos además corrigen el exceso de confianza: el error de
   las probabilidades frente a MAP baja de 0.019 a 0.005 (Hamming(7,4)) y de 0.020 a 0.007 (Hamming(15,11)).
-- Robustez: el modelo entrenado entre 1 y 6 dB mejora a BP también fuera de ese rango (a 8 dB en
-  Hamming(15,11): 4.4 veces la BER de MAP frente a 19.5 de BP). El entrenado solo a 1 dB casi no
-  ayuda con poco ruido; el entrenado a 6 dB es peor que BP a 0–1 dB.
+  En BCH ese error casi no cambia.
+- Robustez (H sistemática): el modelo entrenado entre 1 y 6 dB también mejora a BP fuera de ese
+  rango: en Hamming(15,11) su BER es 1.8 veces menor a 7 dB y unas 4 veces menor a 8 dB (33 errores
+  de bloque). El entrenado solo a 1 dB aporta poco en Hamming(15,11) y, en BCH a 5–6 dB,
+  alrededor de la mitad que el de 1–6 dB. El entrenado solo a 6 dB es peor que BP a 0–2 dB en BCH.
 - El BP neuronal tiene entre 95 y 8 835 parámetros y cuesta entre 0.004 y 0.04 ms por bloque,
   frente a 1.4 ms de MAP en BCH(31,16).
 
@@ -160,9 +167,14 @@ Fracción de la brecha BP–MAP que cierra el BP neuronal (T = 5):
 ### Limitaciones
 
 - Los puntos de MAP/ML a 5–6 dB en BCH(31,16) se detienen en el máximo de 200 000 bloques
-  (a 6 dB hay un solo error de bloque); son estimaciones con mucha incertidumbre.
-- El BP neuronal y el MLP se entrenaron una sola vez (una semilla). Las diferencias pequeñas, como
+  (35 errores de bloque a 5 dB y uno solo a 6 dB); en Hamming(15,11) a 8 dB hay 6. Las razones
+  BER / BER de MAP en esos puntos son solo órdenes de magnitud.
+- El BP neuronal se entrenó una sola vez (una semilla). Las diferencias pequeñas, como
   −1 % frente a 0 %, no son significativas.
+- Los MLP se reentrenaron con `train_mlp.py` ya con la semilla de los pesos iniciales fija, y las
+  conclusiones no cambian. BER / MAP a 3 dB, publicado → reentrenado: Hamming(7,4) ×1.04 → ×1.02;
+  Hamming(15,11) ×3.59 → ×3.57 (grande ×2.31 → ×2.29); BCH(31,16) ×16.8 → ×17.3 (grande ×16.1 → ×16.8).
+  Los modelos "half" se reproducen con pesos idénticos. El repositorio conserva los modelos originales.
 - Las curvas de MAP de las preguntas 2 y 3 vienen de la simulación del paso 6 (otras realizaciones
   de ruido); las de BP, BP neuronal y MLP comparten el mismo ruido entre sí.
 
@@ -172,6 +184,11 @@ Fracción de la brecha BP–MAP que cierra el BP neuronal (T = 5):
 pip install -e ".[test]"     # numpy, torch, matplotlib, pytest
 python -m pytest -q          # pruebas
 
+# Comprobación rápida del flujo (pocos bloques, ~1 min) y figuras a partir de los resultados guardados
+python scripts/simulate.py --code hamming74 --quick
+python scripts/plot_sim.py && python scripts/plot_learned.py
+
+# Reproducción completa (unas 2 h en CPU). Sobrescribe results/.
 # Paso 6: curvas BER/BLER (Hamming: minutos; BCH(31,16): ~1 h en CPU)
 python scripts/simulate.py --code hamming74
 python scripts/simulate.py --code hamming1511
@@ -206,7 +223,7 @@ no hubo errores.
 decoding/
   codes.py     G sistemática y variantes de H de cada código
   graph.py     cintura y ciclos de longitud 4 del grafo de Tanner
-  channel.py   BPSK + AWGN, σ² a partir de Eb/N0, LLR del canal, BER teórica sin codificar
+  channel.py   codificación, BPSK + AWGN (única definición del canal), σ² a partir de Eb/N0, LLR del canal, BER teórica sin codificar
   hard.py      decisión dura + decodificación por síndrome (tabla de líderes de clase)
   exact.py     MAP por bit y ML por bloque por enumeración (ec. 2)
   bp.py        BP en el dominio LLR (ecs. 3-4) con pesos opcionales (ec. 5), en torch
@@ -222,6 +239,7 @@ scripts/
   eval_generalization.py  pregunta 3: BER en mensajes vistos y no vistos -> results/generalization.json
   plot_learned.py  figuras y tabla de las preguntas 2 y 3 -> results/fig_q2_*, fig_q3_*, tabla_q2q3.md
 tests/         pruebas de cada módulo
+docs/          presentación del proyecto
 results/       salidas de los experimentos
 ```
 

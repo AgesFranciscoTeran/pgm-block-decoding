@@ -27,7 +27,7 @@ import numpy as np
 import torch
 
 from decoding.bp import TannerGraph, bp_iterations
-from decoding.channel import ebn0_to_sigma2
+from decoding.channel import awgn, channel_llr, draw_sigma2, encode
 
 
 class NeuralBP(torch.nn.Module):
@@ -61,18 +61,12 @@ def multiloss(outputs, c):
 def make_batch(code, batch, ebn0_db, rng, zero_codeword):
     """Lote de entrenamiento. ebn0_db: un valor o un intervalo (lo, hi) del que se sortea
     un Eb/N0 por bloque. Devuelve (llr, c) como tensores float32."""
-    if np.ndim(ebn0_db) == 0:
-        db = np.full(batch, float(ebn0_db))
-    else:
-        db = rng.uniform(ebn0_db[0], ebn0_db[1], size=batch)
-    sigma2 = ebn0_to_sigma2(db, code.rate)[:, None]
+    sigma2 = draw_sigma2(code, batch, ebn0_db, rng)
     if zero_codeword:
         c = np.zeros((batch, code.n), dtype=np.uint8)
     else:
-        m = rng.integers(0, 2, size=(batch, code.k))
-        c = ((m @ code.G.astype(np.int64)) % 2).astype(np.uint8)
-    y = (1.0 - 2.0 * c) + np.sqrt(sigma2) * rng.standard_normal((batch, code.n))
-    llr = 2.0 * y / sigma2
+        c = encode(code, rng.integers(0, 2, size=(batch, code.k)))
+    llr = channel_llr(awgn(c, sigma2, rng), sigma2)
     return torch.as_tensor(llr, dtype=torch.float32), torch.as_tensor(c, dtype=torch.float32)
 
 

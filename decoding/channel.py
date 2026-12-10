@@ -36,14 +36,32 @@ def channel_llr(y, sigma2):
     return 2.0 * y / sigma2
 
 
+def encode(code, m):
+    """Palabra código c = m G (mod 2) de cada mensaje (fila de m)."""
+    return ((m.astype(np.int64) @ code.G.astype(np.int64)) % 2).astype(np.uint8)
+
+
+def awgn(c, sigma2, rng):
+    """BPSK + ruido gaussiano. sigma2: escalar, o (batch, 1) para un ruido por bloque.
+    Única definición del canal: la usan la simulación, los entrenamientos y la evaluación."""
+    return bpsk(c) + np.sqrt(sigma2) * rng.standard_normal(c.shape)
+
+
+def draw_sigma2(code, batch, ebn0_db, rng):
+    """σ² por bloque, forma (batch, 1). ebn0_db: un valor, o (lo, hi) para sortearlo uniforme."""
+    db = (np.full(batch, float(ebn0_db)) if np.ndim(ebn0_db) == 0
+          else rng.uniform(ebn0_db[0], ebn0_db[1], size=batch))
+    return ebn0_to_sigma2(db, code.rate)[:, None]
+
+
 def transmit(code, batch, ebn0_db, rng):
     """Simula `batch` bloques. Devuelve un dict con:
     m (batch, k) mensajes, c (batch, n) palabras código, y (batch, n) señal recibida,
     llr (batch, n) LLR del canal y sigma2."""
     sigma2 = ebn0_to_sigma2(ebn0_db, code.rate)
     m = rng.integers(0, 2, size=(batch, code.k), dtype=np.uint8)
-    c = ((m.astype(np.int64) @ code.G.astype(np.int64)) % 2).astype(np.uint8)
-    y = bpsk(c) + math.sqrt(sigma2) * rng.standard_normal((batch, code.n))
+    c = encode(code, m)
+    y = awgn(c, sigma2, rng)
     return {"m": m, "c": c, "y": y, "llr": channel_llr(y, sigma2), "sigma2": sigma2}
 
 

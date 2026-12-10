@@ -9,7 +9,7 @@ Eb/N0 uniforme en [1, 6] dB, igual que el BP neuronal principal):
 - "full": mensajes de los 2^k posibles.
 - "half": solo la mitad de los mensajes (decoding.mlp.message_split con semilla fija),
           para medir generalización a palabras no vistas.
-Con --big, en lugar de los anteriores, entrena "full-grande" (512-256-128, ~15 veces más
+Con --big, en lugar de los anteriores, entrena "full-grande" (512-256-128, 12-15 veces más
 parámetros) con todos los mensajes: comprueba si el estancamiento del MLP en
 Hamming(15,11) y BCH(31,16) se debe al tamaño de la red.
 
@@ -54,6 +54,7 @@ def main():
         jobs = ([("full-grande", None, BIG)] if args.big
                 else [("full", None, HIDDEN), ("half", seen, HIDDEN)])
         for tag, pool, hidden in jobs:
+            torch.manual_seed(seed)      # antes de crear la red: fija los pesos iniciales
             model = MLP(code.n, code.k, hidden)
             t0 = time.time()
             hist = train(model, code, args.steps, BATCH, SNR, seed, lr=LR, msg_pool=pool)

@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from decoding.channel import ebn0_to_sigma2
+from decoding.channel import awgn, channel_llr, draw_sigma2, encode
 
 ROOT = Path(__file__).resolve().parents[1]
 HIDDEN = (128, 64, 32)
@@ -61,12 +61,8 @@ def make_batch(code, batch, ebn0_db, rng, msg_pool=None):
         m = rng.integers(0, 2, size=(batch, code.k)).astype(np.uint8)
     else:
         m = int_to_bits(rng.choice(msg_pool, size=batch), code.k)
-    db = (np.full(batch, float(ebn0_db)) if np.ndim(ebn0_db) == 0
-          else rng.uniform(ebn0_db[0], ebn0_db[1], size=batch))
-    sigma2 = ebn0_to_sigma2(db, code.rate)[:, None]
-    c = (m.astype(np.int64) @ code.G.astype(np.int64)) % 2
-    y = (1.0 - 2.0 * c) + np.sqrt(sigma2) * rng.standard_normal((batch, code.n))
-    llr = 2.0 * y / sigma2
+    sigma2 = draw_sigma2(code, batch, ebn0_db, rng)
+    llr = channel_llr(awgn(encode(code, m), sigma2, rng), sigma2)
     return (torch.as_tensor(llr, dtype=torch.float32), torch.as_tensor(m, dtype=torch.float32))
 
 

@@ -108,6 +108,7 @@ def fig_robustness(sims, lrns):
             ax.plot(xs, rs, "-", color=c, marker=mk, ms=7, lw=2,
                     mec=c if mk == "x" else "white", label=lab)
         ax.axhline(1, color="#111111", lw=1, ls="--")
+        ax.set_yscale("log")     # BCH llega a miles; en escala lineal Hamming no se ve
         ax.axvspan(1, 6, color="#f2f2f2", zorder=0)
         ax.set_title(get_code(key).name, loc="left")
         ax.set_xlabel("$E_b/N_0$ de prueba (dB)")

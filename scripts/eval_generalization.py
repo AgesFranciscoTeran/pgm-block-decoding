@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from decoding.bp import BPDecoder  # noqa: E402
-from decoding.channel import bpsk, channel_llr, ebn0_to_sigma2  # noqa: E402
+from decoding.channel import awgn, channel_llr, ebn0_to_sigma2, encode  # noqa: E402
 from decoding.codes import CODES, get_code  # noqa: E402
 from decoding.mlp import MLPDecoder, int_to_bits, load, message_split, model_path  # noqa: E402
 
@@ -50,9 +50,7 @@ def main():
             row = {"ebn0_db": db}
             for split, pool in [("vistos", seen), ("no_vistos", unseen)]:
                 m = int_to_bits(rng.choice(pool, size=N), code.k)
-                c = ((m.astype(np.int64) @ code.G.astype(np.int64)) % 2).astype(np.uint8)
-                y = bpsk(c) + np.sqrt(sigma2) * rng.standard_normal(c.shape)
-                llr = channel_llr(y, sigma2)
+                llr = channel_llr(awgn(encode(code, m), sigma2, rng), sigma2)
                 for name, d in decs.items():
                     ber = float((d.decode(llr)["c_hat"][:, : code.k] != m).mean())
                     row[f"{name}/{split}"] = ber
