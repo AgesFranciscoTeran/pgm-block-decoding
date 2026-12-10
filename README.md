@@ -20,14 +20,14 @@ El grafo de factores (campo aleatorio de Markov) de la propuesta, ec. (1):
 $$p(\mathbf c \mid \mathbf y) \propto \prod_{a=1}^{n-k} \mathbf 1\Big[\textstyle\bigoplus_{i\in N(a)} c_i = 0\Big] \prod_{i=1}^{n} p(y_i \mid c_i)$$
 
 Cada fila de **H** es un factor de paridad; cada bit recibe la evidencia del canal
-$L_i = 2y_i/\sigma^2$. Con $\sigma^2 = 1/(2R\,\gamma_b)$ y $\gamma_b = 10^{(E_b/N_0)_{dB}/10}$
+$L_i = 2y_i/\sigma^2$. Con $\sigma^2 = 1/(2R \gamma_b)$ y $\gamma_b = 10^{(E_b/N_0)_{dB}/10}$
 todos los códigos se comparan con la misma energía por bit de información.
 
 ### Representación equivalente como red bayesiana
 
 El mismo modelo se puede escribir como grafo dirigido, siguiendo el orden en que se generan los datos:
 
-$$p(\mathbf m, \mathbf c, \mathbf y) = \prod_{j=1}^{k} p(m_j)\; \prod_{i=1}^{n} p\big(c_i \mid \mathbf m_{\mathrm{pa}(i)}\big)\; \prod_{i=1}^{n} p(y_i \mid c_i)$$
+$$p(\mathbf m, \mathbf c, \mathbf y) = \prod_{j=1}^{k} p(m_j) \prod_{i=1}^{n} p\big(c_i \mid \mathbf m_{\mathrm{pa}(i)}\big) \prod_{i=1}^{n} p(y_i \mid c_i)$$
 
 - Los bits de información $m_j$ son raíces independientes, con $p(m_j) = 1/2$.
 - Cada $c_i$ es un hijo determinista: el XOR de los bits $m_j$ con $G_{ji} = 1$. Con G sistemática,
