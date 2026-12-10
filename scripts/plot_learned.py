@@ -27,8 +27,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from decoding.codes import CODES, get_code  # noqa: E402
-from plot_sim import H_STYLE, TEXT, RES  # noqa: E402  (mismo estilo y colores por H)
 from decoding.channel import ber_systematic_hard  # noqa: E402
+from decoding.sim import snr_at_bler  # noqa: E402
+from plot_sim import H_STYLE, RES, gap_text  # noqa: E402  (mismo estilo y colores por H)
 
 MLP_COLOR = "#ee7fac"      # slot 5 de la paleta categórica: entidad nueva, no reutiliza un color de H
 ROBUST = {"BP-sistematica-T5": ("#8a8a8a", "x", "BP clásico (T=5)"),
@@ -192,6 +193,22 @@ def tables(sims, lrns, gen):
             L.append(f"| {code.name} | {name} (sin H) | {ck['config']['params']} | – | "
                      f"×{p3['decoders'][name]['ber'] / map_ber(sims[key], 3.0):.2f} | – | – | – | – | "
                      f"{np.mean([p['decoders'][name]['ms_per_block'] for p in lrns[key]['points']]):.3f} |")
+    L += ["", "## Brecha frente a ML en dB (T = 5)", "",
+          "Eb/N0 del método − Eb/N0 de ML para llegar a la misma BLER. “> d” = no llega a esa BLER",
+          "en el rango simulado (cota inferior).", "",
+          "| Código | H | BP a 1e-2 | BP neuronal a 1e-2 | BP a 1e-3 | BP neuronal a 1e-3 |",
+          "|---|---|---|---|---|---|"]
+    for key in lrns:
+        bler = lambda data, name: [p["decoders"][name]["bler"] for p in data["points"]]
+        x_ml = [p["ebn0_db"] for p in sims[key]["points"]]
+        x = [p["ebn0_db"] for p in lrns[key]["points"]]
+        for v in get_code(key).H:
+            cells = []
+            for target in (1e-2, 1e-3):
+                ml = snr_at_bler(x_ml, bler(sims[key], "ML"), target)
+                for name in (f"BP-{v}-T5", f"NBP-{v}-mix"):
+                    cells.append(gap_text(snr_at_bler(x, bler(lrns[key], name), target), ml, x[-1]))
+            L.append(f"| {get_code(key).name} | {H_STYLE[v][2]} | " + " | ".join(cells) + " |")
     if gen:
         L += ["", "## Generalización a mensajes no vistos (pregunta 3)", "",
               "BER en mensajes no vistos / BER en mensajes vistos (1 = generaliza perfecto).", "",

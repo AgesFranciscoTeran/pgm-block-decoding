@@ -112,7 +112,7 @@ def load(path):
     return model, cfg
 
 
-def load_mlp_decoders(code_key, code):
+def load_mlp_decoders(code_key):
     """Para scripts/evaluate_learned.py: todos los MLP guardados de este código."""
     out = {}
     for p in sorted((ROOT / "results" / "models").glob(f"mlp_{code_key}_*.pt")):

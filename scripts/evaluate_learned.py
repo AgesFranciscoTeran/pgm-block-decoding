@@ -1,4 +1,4 @@
-"""Evalúa los decodificadores entrenados (BP neuronal y, si existe, MLP) frente a BP clásico.
+"""Evalúa los decodificadores entrenados (BP neuronal y MLP) frente a BP clásico.
 
 Uso:
     python scripts/evaluate_learned.py --code hamming74
@@ -8,7 +8,7 @@ scripts/simulate.py (pero semillas distintas). En cada lote todos los decodifica
 ven el mismo ruido:
 - BP-<H>-T5           BP clásico, T=5 (el punto de partida del BP neuronal)
 - NBP-<H>-<snr>       BP neuronal, T=5, pesos de results/models/
-- MLP-*               (paso 8) si hay modelos MLP en results/models/
+- MLP-*               los MLP guardados en results/models/
 - exacto              solo hasta 20 000 bloques por punto: referencia para el error de
                       probabilidades (MAE p). Las curvas de MAP/ML salen de sim_<code>.json.
 Las palabras enviadas son aleatorias: para el BP neuronal (entrenado con la palabra cero)
@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from decoding.bp import BPDecoder  # noqa: E402
 from decoding.codes import CODES, get_code  # noqa: E402
 from decoding.exact import ExactDecoder  # noqa: E402
+from decoding.mlp import load_mlp_decoders  # noqa: E402
 from decoding.sim import run_point  # noqa: E402
 from simulate import CONFIG  # noqa: E402
 
@@ -47,11 +48,7 @@ def load_learned(code_key, code):
         cfg = json.loads(str(z["config"]))
         decoders[f"NBP-{cfg['H']}-{cfg['snr']}"] = BPDecoder(
             code.H[cfg["H"]], T=cfg["T"], w_ch=z["w_ch"], w_edge=z["w_edge"])
-    try:
-        from decoding.mlp import load_mlp_decoders   # paso 8
-        decoders.update(load_mlp_decoders(code_key, code))
-    except ImportError:
-        pass
+    decoders.update(load_mlp_decoders(code_key))
     return decoders
 
 

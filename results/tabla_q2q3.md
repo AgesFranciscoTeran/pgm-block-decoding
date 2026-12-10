@@ -24,6 +24,22 @@ Brecha cerrada = (BER_BP − BER_NBP) / (BER_BP − BER_MAP), al Eb/N0 indicado.
 | BCH(31,16) | MLP-full (sin H) | 14960 | – | ×16.83 | – | – | – | – | 0.000 |
 | BCH(31,16) | MLP-full-grande (sin H) | 182672 | – | ×16.11 | – | – | – | – | 0.003 |
 
+## Brecha frente a ML en dB (T = 5)
+
+Eb/N0 del método − Eb/N0 de ML para llegar a la misma BLER. “> d” = no llega a esa BLER
+en el rango simulado (cota inferior).
+
+| Código | H | BP a 1e-2 | BP neuronal a 1e-2 | BP a 1e-3 | BP neuronal a 1e-3 |
+|---|---|---|---|---|---|
+| Hamming(7,4) | sistemática | +0.41 | +0.40 | +0.39 | +0.36 |
+| Hamming(7,4) | sobrecompleta | +0.12 | +0.18 | +0.11 | +0.19 |
+| Hamming(15,11) | sistemática | +0.74 | +0.66 | +0.88 | +0.67 |
+| Hamming(15,11) | sobrecompleta | +0.20 | +0.41 | +0.13 | +0.40 |
+| BCH(31,16) | sistemática | > 2.7 | +2.44 | > 1.7 | > 1.7 |
+| BCH(31,16) | cíclica | +2.11 | +2.01 | > 1.7 | > 1.7 |
+| BCH(31,16) | combinada | > 2.7 | +2.64 | > 1.7 | > 1.7 |
+| BCH(31,16) | sobrecompleta | +1.64 | +1.16 | +1.65 | +1.29 |
+
 ## Generalización a mensajes no vistos (pregunta 3)
 
 BER en mensajes no vistos / BER en mensajes vistos (1 = generaliza perfecto).

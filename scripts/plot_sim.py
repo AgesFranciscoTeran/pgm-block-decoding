@@ -134,6 +134,11 @@ def ratio_at(data, name, ref, db):
     return None
 
 
+def gap_text(snr, snr_ml, last_db):
+    """Brecha en dB frente a ML; si la curva no llega a la BLER pedida, cota inferior."""
+    return f"{snr - snr_ml:+.2f}" if snr is not None else f"> {last_db - snr_ml:.1f}"
+
+
 def table_q1(all_data):
     lines = [
         "# Pregunta 1: estructura del grafo y brecha de BP frente a la inferencia exacta",
@@ -162,8 +167,7 @@ def table_q1(all_data):
             for target in (1e-2, 1e-3):
                 for T in (5, 20):
                     s_ = snr_at_bler(x, bl(f"BP-{v}-T{T}"), target)
-                    cells.append(f"{s_ - ml[target]:+.2f}" if s_ is not None
-                                 else f"> {x[-1] - ml[target]:.1f}")
+                    cells.append(gap_text(s_, ml[target], x[-1]))
             n = f"BP-{v}-T20"
             r2, r4 = ratio_at(data, n, "MAP-bit", 2.0), ratio_at(data, n, "MAP-bit", 4.0)
             mae = np.mean([p["decoders"][n]["mae_p_vs_map"] for p in data["points"]

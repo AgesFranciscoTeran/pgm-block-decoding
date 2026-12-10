@@ -1,4 +1,4 @@
-"""Entrena los modelos de BP neuronal (paso 7).
+"""Entrena los modelos de BP neuronal.
 
 Uso:
     python scripts/train_nbp.py                  # todos los modelos

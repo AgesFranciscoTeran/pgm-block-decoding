@@ -1,4 +1,4 @@
-"""Entrena los receptores MLP (paso 8).
+"""Entrena los receptores MLP.
 
 Uso:
     python scripts/train_mlp.py                   # todos
