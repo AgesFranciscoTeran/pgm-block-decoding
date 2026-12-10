@@ -1,7 +1,8 @@
 # Decodificación de códigos de bloque mediante inferencia probabilística y aprendizaje automático
 
 Proyecto final de **MAC 4003 Modelos Gráficos Probabilísticos** (NRC 3652, Prof. Diego Morales).
-Francisco Terán, diciembre 2026. Presentación: [`docs/presentacion.pdf`](docs/presentacion.pdf).
+Francisco Terán, diciembre 2026. Reporte: [`docs/reporte/reporte.pdf`](docs/reporte/reporte.pdf).
+Presentación: [`docs/presentacion.pdf`](docs/presentacion.pdf).
 
 Se comparan, sobre códigos Hamming y BCH transmitidos con BPSK por un canal AWGN:
 
@@ -266,6 +267,7 @@ python scripts/evaluate_learned.py --code bch3116
 python scripts/eval_generalization.py                 # pregunta 3
 python scripts/plot_learned.py                        # figuras y tabla de las preguntas 2 y 3
 python scripts/table_cost.py                          # tabla de costo por palabra
+python scripts/plot_report.py                         # figuras del reporte
 ```
 
 ### Configuración de la simulación
@@ -304,8 +306,9 @@ scripts/
   eval_generalization.py  pregunta 3: BER en mensajes vistos y no vistos -> results/generalization.json
   plot_learned.py  figuras y tabla de las preguntas 2 y 3 -> results/fig_q2_*, fig_q3_*, tabla_q2q3.md
   table_cost.py  parámetros, operaciones y tiempo por palabra -> results/tabla_costo.md
+  plot_report.py  figuras del reporte -> docs/reporte/figuras/
 tests/         pruebas de cada módulo
-docs/          presentación del proyecto
+docs/          reporte en formato IEEE (PDF, Word y figuras) y presentación del proyecto
 results/       salidas de los experimentos
 ```
 
